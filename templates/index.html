@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub</title>
+    
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Link to custom styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#logo-grad-1)"/>
+                        <path d="M2 17L12 22L22 17M2 12L12 17L22 12" stroke="url(#logo-grad-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logo-grad-1" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#3b82f6"/>
+                                <stop offset="1" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                            <linearGradient id="logo-grad-2" x1="2" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#8b5cf6"/>
+                                <stop offset="1" stop-color="#ec4899"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1>BigQuery <span class="gradient-text">Release Hub</span></h1>
+            </div>
+            
+            <button id="refresh-btn" class="btn btn-secondary" title="Refresh Release Notes">
+                <svg id="refresh-spinner" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                </svg>
+                <span>Refresh</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="app-layout">
+        <!-- Feed Section -->
+        <section class="feed-section">
+            <div class="search-filter-card">
+                <div class="search-bar">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search release notes by keywords...">
+                </div>
+                
+                <div class="filter-group">
+                    <span class="filter-label">Filter by type:</span>
+                    <div class="filter-pills">
+                        <button class="pill active" data-type="all">All</button>
+                        <button class="pill" data-type="Feature">Feature</button>
+                        <button class="pill" data-type="Announcement">Announcement</button>
+                        <button class="pill" data-type="Breaking">Breaking</button>
+                        <button class="pill" data-type="Issue">Issue</button>
+                        <button class="pill" data-type="Change">Change</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes List Container -->
+            <div id="notes-container" class="notes-container">
+                <!-- Skeleton Loading / Shimmer effect -->
+                <div class="skeleton-list">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sidebar / Tweet Generator -->
+        <aside class="sidebar-section">
+            <div class="sidebar-sticky">
+                <div class="card composer-card">
+                    <div class="card-header">
+                        <h2>Tweet Composer</h2>
+                        <span class="subtitle">Select an update to draft a post</span>
+                    </div>
+                    
+                    <div class="mock-tweet">
+                        <div class="tweet-header">
+                            <div class="tweet-avatar">
+                                <div class="avatar-gradient">BQ</div>
+                            </div>
+                            <div class="tweet-user-info">
+                                <span class="tweet-name">BigQuery Watcher</span>
+                                <span class="tweet-handle">@BigQueryWatch</span>
+                            </div>
+                            <div class="x-logo">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="tweet-content-wrapper">
+                            <textarea id="tweet-textarea" placeholder="Select any update card from the list to populate this composer, or start typing here..." maxlength="500"></textarea>
+                        </div>
+                        
+                        <div class="tweet-footer">
+                            <div class="tweet-char-counter">
+                                <svg class="progress-ring" width="24" height="24">
+                                    <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="transparent" r="10" cx="12" cy="12"/>
+                                    <circle id="char-progress" class="progress-ring__circle" stroke="#3b82f6" stroke-width="2" fill="transparent" r="10" cx="12" cy="12"/>
+                                </svg>
+                                <span id="char-count">0 / 280</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="composer-options">
+                        <h3>Formatting Options</h3>
+                        <label class="toggle-option">
+                            <input type="checkbox" id="opt-date" checked>
+                            <span class="toggle-label">Include Date</span>
+                        </label>
+                        <label class="toggle-option">
+                            <input type="checkbox" id="opt-type" checked>
+                            <span class="toggle-label">Include Type Emoji</span>
+                        </label>
+                        <label class="toggle-option">
+                            <input type="checkbox" id="opt-link" checked>
+                            <span class="toggle-label">Include Source Link</span>
+                        </label>
+                        <label class="toggle-option">
+                            <input type="checkbox" id="opt-hashtags" checked>
+                            <span class="toggle-label">Add GCP Hashtags</span>
+                        </label>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="copy-btn" class="btn btn-secondary w-full" disabled>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                            <span>Copy Text</span>
+                        </button>
+                        <button id="tweet-btn" class="btn btn-primary w-full" disabled>
+                            <svg class="icon fill-current" viewBox="0 0 24 24">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            <span>Tweet on X</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Mobile Drawer for Composer (Only visible on mobile screens) -->
+    <div id="mobile-composer-trigger" class="mobile-only-btn" title="Open Tweet Composer">
+        <svg viewBox="0 0 24 24" class="icon fill-current">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        <span class="badge" id="composer-badge"></span>
+    </div>
+
+    <footer class="app-footer">
+        <p>BigQuery Release Notes Hub © 2026. Made with ❤️ using Flask and Vanilla HTML/CSS/JS.</p>
+    </footer>
+
+    <!-- App Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

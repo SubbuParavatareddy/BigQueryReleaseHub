@@ -1,0 +1,14 @@
+.DS_Store
+.release_notes_cache.json
+__pycache__/
+*.pyc
+.env
+instance/
+.pytest_cache/
+.vscode/
+.idea/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
